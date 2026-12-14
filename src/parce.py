@@ -1,17 +1,56 @@
 import json
+from typing import Any
+from pydantic import BaseModel, Field
+
+DEFAULT_CONFIG = {
+    "lives": 3,
+    "pacgum": 42,
+    "seed": 42,
+    "level_max_time": 90,
+    "points_per_pacgum": 10,
+    "points_per_super_pacgum": 50,
+    "points_per_ghost": 200,
+    "highscore_filename": "highscores.json",
+}
+
+class Config(BaseModel):
+    lives: int = Field(default=DEFAULT_CONFIG["lives"], gt=0)
+    pacgum: int = Field(default=DEFAULT_CONFIG["pacgum"], gt=0)
+    seed: int = Field(default=DEFAULT_CONFIG["seed"], gt=0)
+    level_max_time: int = Field(default=DEFAULT_CONFIG["level_max_time"], gt=0)
+    points_per_pacgum: int = Field(default=DEFAULT_CONFIG["points_per_pacgum"], ge=0)
+    points_per_super_pacgum: int = Field(default=DEFAULT_CONFIG["points_per_super_pacgum"], ge=0)
+    points_per_ghost: int = Field(default=DEFAULT_CONFIG["points_per_ghost"], ge=0)
+    highscore_filename: str = "highscores.json"
 
 
-def parse(config_path: str) -> dict:
+def parse(config_path: str="config.json") -> dict[str, Any]:
+    """Read and parse the configuration file."""
     content = ""
     comments = ("#", "//")
 
-    with open(config_path, "r", encoding="utf-8") as file:
-        for line in file:
-            if line.lstrip().startswith(comments):
-                continue
+    try:
+        with open(config_path, "r", encoding="utf-8") as file:
+            for line in file:
+                if line.lstrip().startswith(comments):
+                    content += "\n"
+                    continue
 
-            content += line
+                content += line
 
-    config = json.loads(content)
-    print(json.dumps(config, indent=2))
+        config = json.loads(content)
+    except OSError as error:
+        print(f"File error: {error}")
+        return DEFAULT_CONFIG.copy()
+    except json.JSONDecodeError as error:
+        print(f"Line: {error.lineno}")
+        print(f"Column: {error.colno}")
+        print(f"Position: {error.pos}")
+        print(f"Message: {error.msg}")
+        return DEFAULT_CONFIG.copy()
+
+    if not isinstance(config, dict):
+        print("Configuration must be a dictionary")
+        return DEFAULT_CONFIG.copy()
+
     return config
