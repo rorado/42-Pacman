@@ -10,7 +10,7 @@ run:
 run-graphics:
 	uv run python -m src.graphics
 
-env:
+env-codespace:
 	@command ./scripts/start-graphics.sh
 
 clean:
