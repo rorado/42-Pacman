@@ -1,0 +1,19 @@
+[project]
+name = "src"
+version = "0.1.0"
+description = "Pacman game"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "mlx",
+    "pydantic>=2.14.4",
+]
+
+[dependency-groups]
+dev = [
+    "flake8",
+    "mypy",
+]
+
+[tool.uv.sources]
+mlx = { path = "./wheels/mlx-2.5-py3-none-any.whl" }
