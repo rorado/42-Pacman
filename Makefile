@@ -7,6 +7,9 @@ install: uv
 run:
 	uv run python src/core/pac-man.py config.json
 
+run-graphics:
+	uv run python -m src.graphics
+
 env:
 	@command ./scripts/start-graphics.sh
 

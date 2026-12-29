@@ -68,5 +68,3 @@ echo ""
 
 # 4. Launch MLX test window
 echo "[4/4] Launching MLX test window..."
-
-uv run --python 3.10 python src/graphics/test_window.py
