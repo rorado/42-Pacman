@@ -17,10 +17,12 @@ def main():
         )
         renderer.draw()
         window.run()
-
+    except RuntimeError as exc:
+        print(f"runtime error: {exc}")
     finally:
         window.close()
 
 
 if __name__ == "__main__":
+    print("Starting the graphics module...")
     main()

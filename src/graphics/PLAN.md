@@ -1,9 +1,9 @@
 Pac-Man Minimal graphics plan
 Phase 1 MLX setup
-- [ ] Make MLX work in Codespaces with Python 3.10.
-- [ ] Create the game window.
-- [ ] Implement the rendering loop.
-- [ ] Handle keyboard events and window closing.
+- [x] Make MLX work in Codespaces with Python 3.10.
+- [x] Create the game window.
+- [x] Implement the rendering loop.
+- [X] Handle keyboard events and window closing.
 Result: A working graphical window.
 Phase 2 Game rendering
 - [ ] Draw maze walls and corridors.
