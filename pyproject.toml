@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "mlx",
+    "mazegenerator",
     "pydantic>=2.14.4",
 ]
 
@@ -16,4 +17,5 @@ dev = [
 ]
 
 [tool.uv.sources]
+mazegenerator = { path = "./wheels/mazegenerator-2.1.0-py3-none-any.whl" }
 mlx = { path = "./wheels/mlx-2.5-py3-none-any.whl" }
