@@ -7,7 +7,7 @@ from .renderer import Renderer
 
 def main():
     """ Main function to run the graphics module """
-    window = GameWindow(800, 600, "PAC-MAN")
+    window = GameWindow(1200, 800, "PAC-MAN")
 
     try:
         renderer = Renderer(

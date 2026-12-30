@@ -9,8 +9,8 @@ class GameWindow:
     """ Game window class """
 
     def __init__(self, width: int, height: int, title: str):
-        self.mlx = Mlx()
         print("Initializing game window...")
+        self.mlx = Mlx()
         self.mlx_ptr = self.mlx.mlx_init()
         if self.mlx_ptr is None:
             raise RuntimeError("MLX initialization failed")
