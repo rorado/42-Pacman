@@ -16,10 +16,16 @@ if ! xdpyinfo -display "$DISPLAY_NUM" >/dev/null 2>&1; then
 
     Xvfb "$DISPLAY_NUM" -screen 0 1280x800x24 \
         > /tmp/pacman-xvfb.log 2>&1 &
+    xvfb_pid=$!
 
-    for i in {1..10}; do
+    for i in {1..30}; do
         if xdpyinfo -display "$DISPLAY_NUM" >/dev/null 2>&1; then
             break
+        fi
+        if ! kill -0 "$xvfb_pid" 2>/dev/null; then
+            echo "ERROR: Xvfb exited before the display became ready."
+            cat /tmp/pacman-xvfb.log
+            exit 1
         fi
         sleep 1
     done
@@ -28,7 +34,7 @@ fi
 export DISPLAY="$DISPLAY_NUM"
 
 if ! xdpyinfo >/dev/null 2>&1; then
-    echo "ERROR: Xvfb failed to start."
+    echo "ERROR: Xvfb display did not become ready after 30 seconds."
     cat /tmp/pacman-xvfb.log
     exit 1
 fi

@@ -74,15 +74,54 @@ class Renderer:
                 y = offset_y + row_index * TILE_SIZE
                 self.draw_cell_walls(cell, x, y)
 
-    def draw(self) -> None:
-        """ Draw the current frame """
+    def _draw_title(self) -> None:
         self.mlx.mlx_string_put(
             self.mlx_ptr,
             self.window_ptr,
-            450,
-            350,
+            590,
+            50,
             255,
             "PAC-MAN",
         )
+
+    def draw(self) -> None:
+        """Draw a complete frame immediately."""
+        self._draw_title()
         self.draw_maze(self.maze)
 
+    # for debugging purposes
+    # def draw_debug(self) -> None:
+    #     """Temporarily draw the maze one cell at a time for debugging."""
+    #     import time
+
+    #     self._draw_title()
+    #     row_index = 0
+    #     column_index = 0
+    #     last_cell_drawn = 0.0
+    #     draw_interval_seconds = 0.05
+
+    #     def draw_next_cell(_param: object) -> None:
+    #         nonlocal row_index, column_index, last_cell_drawn
+
+    #         now = time.monotonic()
+    #         if now - last_cell_drawn < draw_interval_seconds:
+    #             return
+
+    #         if row_index >= len(self.maze):
+    #             return
+
+    #         row = self.maze[row_index]
+    #         x = 320 + column_index * TILE_SIZE
+    #         y = 80 + row_index * TILE_SIZE
+    #         self.draw_cell_walls(row[column_index], x, y)
+    #         last_cell_drawn = now
+
+    #         column_index += 1
+    #         if column_index == len(row):
+    #             column_index = 0
+    #             row_index += 1
+
+    #     if self.mlx.mlx_loop_hook(
+    #         self.mlx_ptr, draw_next_cell, None
+    #     ) != 0:
+    #         raise RuntimeError("Maze drawing hook registration failed")
