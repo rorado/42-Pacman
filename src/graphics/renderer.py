@@ -20,8 +20,7 @@ SOUTH_WALL = 4
 WEST_WALL = 8
 
 PACGUM_PATH = "assets/dot.xpm"
-HORIZONTAL_WALL_PATH = "assets/wall_horizontal.xpm"
-VERTICAL_WALL_PATH = "assets/wall_vertical.xpm"
+WALL_PATH = "assets/wall.xpm"
 
 
 class Renderer:
@@ -47,21 +46,11 @@ class Renderer:
         if self.pacgum_image is None:
             raise RuntimeError(f"Could not load Pacgum image: {PACGUM_PATH}")
 
-        self.horizontal_wall, _, _ = self.mlx.mlx_xpm_file_to_image(
-            self.mlx_ptr, HORIZONTAL_WALL_PATH
+        self.wall_image, _, _ = self.mlx.mlx_xpm_file_to_image(
+            self.mlx_ptr, WALL_PATH
         )
-        if self.horizontal_wall is None:
-            raise RuntimeError(
-                f"Could not load wall image: {HORIZONTAL_WALL_PATH}"
-            )
-
-        self.vertical_wall, _, _ = self.mlx.mlx_xpm_file_to_image(
-            self.mlx_ptr, VERTICAL_WALL_PATH
-        )
-        if self.vertical_wall is None:
-            raise RuntimeError(
-                f"Could not load wall image: {VERTICAL_WALL_PATH}"
-            )
+        if self.wall_image is None:
+            raise RuntimeError(f"Could not load wall image: {WALL_PATH}")
 
     def draw_wall(
         self,
@@ -73,22 +62,16 @@ class Renderer:
         """Draw one horizontal or vertical wall."""
 
         if y1 == y2:  # Horizontal wall
-            self.mlx.mlx_put_image_to_window(
-                self.mlx_ptr,
-                self.window_ptr,
-                self.horizontal_wall,
-                x1,
-                y1,
-            )
+            for x in range(x1, x2):
+                self.mlx.mlx_put_image_to_window(
+                    self.mlx_ptr, self.window_ptr, self.wall_image, x, y1
+                )
 
         elif x1 == x2:  # Vertical wall
-            self.mlx.mlx_put_image_to_window(
-                self.mlx_ptr,
-                self.window_ptr,
-                self.vertical_wall,
-                x1,
-                y1,
-            )
+            for y in range(y1, y2):
+                self.mlx.mlx_put_image_to_window(
+                    self.mlx_ptr, self.window_ptr, self.wall_image, x1, y
+                )
 
     def draw_cell_walls(self, cell, x, y):
         """Draw the walls that exist around one maze cell."""
@@ -119,28 +102,37 @@ class Renderer:
             y,
         )
 
-    def draw_maze(self, state: GameState) -> None:
-        """Draw the maze centered in the game window."""
-        maze = state.maze
-        maze_width, maze_height = len(maze[0]), len(maze)
-
+    def _calculate_maze_layout(
+        self, maze_width: int, maze_height: int
+    ) -> tuple[int, int, int]:
+        """Return the cell size and centered maze offsets."""
         available_width = self.window_width - 2 * SIDE_MARGIN
         available_height = self.window_height - HEADER_HEIGHT - FOOTER_HEIGHT
-        self.cell_size = min(
+        cell_size = min(
             MAX_cell_SIZE,
             available_width // maze_width,
             available_height // maze_height,
         )
-        if self.cell_size < MIN_cell_SIZE:
+        if cell_size < MIN_cell_SIZE:
             raise ValueError(
                 f"Maze {maze_width}x{maze_height} is too large for "
                 f"a {self.window_width}x{self.window_height} window"
             )
 
-        maze_pixel_width = maze_width * self.cell_size
-        maze_pixel_height = maze_height * self.cell_size
+        maze_pixel_width = maze_width * cell_size
+        maze_pixel_height = maze_height * cell_size
         offset_x = SIDE_MARGIN + (available_width - maze_pixel_width) // 2
         offset_y = HEADER_HEIGHT + (available_height - maze_pixel_height) // 2
+        return cell_size, offset_x, offset_y
+
+    def draw_maze(self, state: GameState) -> None:
+        """Draw the maze centered in the game window."""
+        maze = state.maze
+        maze_width, maze_height = len(maze[0]), len(maze)
+
+        self.cell_size, offset_x, offset_y = self._calculate_maze_layout(
+            maze_width, maze_height
+        )
 
         for row_index, row in enumerate(maze):
             for column_index, cell in enumerate(row):
@@ -173,5 +165,4 @@ class Renderer:
     def close(self) -> None:
         """Release the loaded images."""
         self.mlx.mlx_destroy_image(self.mlx_ptr, self.pacgum_image)
-        self.mlx.mlx_destroy_image(self.mlx_ptr, self.horizontal_wall)
-        self.mlx.mlx_destroy_image(self.mlx_ptr, self.vertical_wall)
+        self.mlx.mlx_destroy_image(self.mlx_ptr, self.wall_image)
