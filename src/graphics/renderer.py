@@ -47,7 +47,6 @@ class Renderer:
         y2: int,
     ) -> None:
         """Draw one horizontal or vertical wall."""
-
         if y1 == y2:  # Horizontal wall
             for x in range(x1, x2):
                 self.mlx.mlx_put_image_to_window(
@@ -91,6 +90,18 @@ class Renderer:
             y,
         )
 
+    def draw_super_pacgum(self, center_x: int, center_y: int) -> None:
+        """Draw a super-Pacgum centered in a maze cell."""
+        x = center_x - self.images.super_pacgum_width // 2
+        y = center_y - self.images.super_pacgum_height // 2
+        self.mlx.mlx_put_image_to_window(
+            self.mlx_ptr,
+            self.window_ptr,
+            self.images.super_pacgum_image,
+            x,
+            y,
+        )
+
     def _calculate_maze_layout(
         self, maze_width: int, maze_height: int
     ) -> tuple[int, int, int]:
@@ -129,9 +140,12 @@ class Renderer:
                 y = offset_y + row_index * self.cell_size
                 self.draw_cell_walls(cell, x, y)
 
-                if (row_index, column_index) in state.pacgums:
-                    center_x = x + self.cell_size // 2
-                    center_y = y + self.cell_size // 2
+                position = (row_index, column_index)
+                center_x = x + self.cell_size // 2
+                center_y = y + self.cell_size // 2
+                if position in state.super_pacgums:
+                    self.draw_super_pacgum(center_x, center_y)
+                elif position in state.pacgums:
                     self.draw_pacgum(center_x, center_y)
 
     def _draw_title(self) -> None:

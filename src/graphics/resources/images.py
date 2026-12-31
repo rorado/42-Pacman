@@ -5,6 +5,7 @@ from mlx import Mlx
 
 PACGUM_PATH = "assets/dot.xpm"
 WALL_PATH = "assets/wall.xpm"
+SUPER_PACGUM_PATH = "assets/super_pacgum.xpm"
 
 
 class ImageAssets:
@@ -14,19 +15,33 @@ class ImageAssets:
         self.mlx = mlx
         self.mlx_ptr = mlx_ptr
 
-        self.pacgum_image, self.pacgum_width, self.pacgum_height = (
+        pacgum_image, self.pacgum_width, self.pacgum_height = (
             self.mlx.mlx_xpm_file_to_image(self.mlx_ptr, PACGUM_PATH)
         )
-        if self.pacgum_image is None:
+        if pacgum_image is None:
             raise RuntimeError(f"Could not load Pacgum image: {PACGUM_PATH}")
+        self.pacgum_image = pacgum_image
 
-        self.wall_image, _, _ = self.mlx.mlx_xpm_file_to_image(
+        wall_image, _, _ = self.mlx.mlx_xpm_file_to_image(
             self.mlx_ptr, WALL_PATH
         )
-        if self.wall_image is None:
+        if wall_image is None:
             raise RuntimeError(f"Could not load wall image: {WALL_PATH}")
+        self.wall_image = wall_image
+
+        (
+            super_pacgum_image,
+            self.super_pacgum_width,
+            self.super_pacgum_height,
+        ) = self.mlx.mlx_xpm_file_to_image(self.mlx_ptr, SUPER_PACGUM_PATH)
+        if super_pacgum_image is None:
+            raise RuntimeError(
+                f"Could not load super-Pacgum image: {SUPER_PACGUM_PATH}"
+            )
+        self.super_pacgum_image = super_pacgum_image
 
     def close(self) -> None:
         """Release all loaded images."""
         self.mlx.mlx_destroy_image(self.mlx_ptr, self.pacgum_image)
         self.mlx.mlx_destroy_image(self.mlx_ptr, self.wall_image)
+        self.mlx.mlx_destroy_image(self.mlx_ptr, self.super_pacgum_image)
