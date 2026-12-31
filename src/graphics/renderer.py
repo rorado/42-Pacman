@@ -3,12 +3,14 @@
 # pyright: reportMissingImports=false
 # pylint: disable=import-error
 from mlx import Mlx
-from mazegenerator import MazeGenerator
 
 
-TILE_SIZE = 32
-TILE_SIZE = 32
+MAX_TILE_SIZE = 32
+MIN_TILE_SIZE = 16
 WALL_COLOR = 0xFF0000FF
+SIDE_MARGIN = 32
+HEADER_HEIGHT = 80
+FOOTER_HEIGHT = 24
 
 NORTH_WALL = 1
 EAST_WALL = 2
@@ -18,12 +20,21 @@ WEST_WALL = 8
 
 class Renderer:
     """ renderer class for drawing shapes and images on the screen """
-    def __init__(self, mlx: Mlx, mlx_ptr: int, window_ptr: int) -> None:
+    def __init__(
+        self,
+        mlx: Mlx,
+        mlx_ptr: int,
+        window_ptr: int,
+        maze: list[list[int]],
+        window_width: int,
+        window_height: int,
+    ) -> None:
         self.mlx = mlx
         self.mlx_ptr = mlx_ptr
         self.window_ptr = window_ptr
-        mazegenerator = MazeGenerator(size=(20, 20), perfect=False, seed=42)
-        self.maze = mazegenerator.maze
+        self.window_width = window_width
+        self.window_height = window_height
+        self.maze = maze
 
     def draw_wall(
         self,
@@ -48,8 +59,8 @@ class Renderer:
 
     def draw_cell_walls(self, cell, x, y):
         """Draw the walls that exist around one maze cell."""
-        tile_right = x + TILE_SIZE
-        tile_bottom = y + TILE_SIZE
+        tile_right = x + self.tile_size
+        tile_bottom = y + self.tile_size
 
         if cell & NORTH_WALL:
             self.draw_wall(x, y, tile_right, y)
@@ -64,64 +75,51 @@ class Renderer:
             self.draw_wall(x, y, x, tile_bottom)
 
     def draw_maze(self, maze):
-        """Draw every cell in the maze, starting at its screen offset."""
-        offset_x = 320
-        offset_y = 80
+        """Draw the maze centered in the game window."""
+        if not maze:
+            raise ValueError("Maze is empty")
+
+        maze_width, maze_height = len(maze[0]), len(maze)
+        if maze_width == 0 or maze_height == 0:
+            raise ValueError("Maze has no columns or rows")
+
+        available_width = self.window_width - 2 * SIDE_MARGIN
+        available_height = self.window_height - HEADER_HEIGHT - FOOTER_HEIGHT
+        self.tile_size = min(
+            MAX_TILE_SIZE,
+            available_width // maze_width,
+            available_height // maze_height,
+        )
+        if self.tile_size < MIN_TILE_SIZE:
+            raise ValueError(
+                f"Maze {maze_width}x{maze_height} is too large for "
+                f"a {self.window_width}x{self.window_height} window"
+            )
+
+        maze_pixel_width = maze_width * self.tile_size
+        maze_pixel_height = maze_height * self.tile_size
+        offset_x = SIDE_MARGIN + (available_width - maze_pixel_width) // 2
+        offset_y = HEADER_HEIGHT + (available_height - maze_pixel_height) // 2
 
         for row_index, row in enumerate(maze):
             for column_index, cell in enumerate(row):
-                x = offset_x + column_index * TILE_SIZE
-                y = offset_y + row_index * TILE_SIZE
+                x = offset_x + column_index * self.tile_size
+                y = offset_y + row_index * self.tile_size
                 self.draw_cell_walls(cell, x, y)
 
     def _draw_title(self) -> None:
+        title = "PAC-MAN"
         self.mlx.mlx_string_put(
             self.mlx_ptr,
             self.window_ptr,
-            590,
-            50,
+            self.window_width // 2 - 50,
+            HEADER_HEIGHT // 2,
             255,
-            "PAC-MAN",
+            title,
         )
 
     def draw(self) -> None:
         """Draw a complete frame immediately."""
+        self.mlx.mlx_clear_window(self.mlx_ptr, self.window_ptr)
         self._draw_title()
         self.draw_maze(self.maze)
-
-    # for debugging purposes
-    # def draw_debug(self) -> None:
-    #     """Temporarily draw the maze one cell at a time for debugging."""
-    #     import time
-
-    #     self._draw_title()
-    #     row_index = 0
-    #     column_index = 0
-    #     last_cell_drawn = 0.0
-    #     draw_interval_seconds = 0.05
-
-    #     def draw_next_cell(_param: object) -> None:
-    #         nonlocal row_index, column_index, last_cell_drawn
-
-    #         now = time.monotonic()
-    #         if now - last_cell_drawn < draw_interval_seconds:
-    #             return
-
-    #         if row_index >= len(self.maze):
-    #             return
-
-    #         row = self.maze[row_index]
-    #         x = 320 + column_index * TILE_SIZE
-    #         y = 80 + row_index * TILE_SIZE
-    #         self.draw_cell_walls(row[column_index], x, y)
-    #         last_cell_drawn = now
-
-    #         column_index += 1
-    #         if column_index == len(row):
-    #             column_index = 0
-    #             row_index += 1
-
-    #     if self.mlx.mlx_loop_hook(
-    #         self.mlx_ptr, draw_next_cell, None
-    #     ) != 0:
-    #         raise RuntimeError("Maze drawing hook registration failed")

@@ -10,6 +10,8 @@ class GameWindow:
 
     def __init__(self, width: int, height: int, title: str):
         print("Initializing game window...")
+        self.width = width
+        self.height = height
         self.mlx = Mlx()
         self.mlx_ptr = self.mlx.mlx_init()
         if self.mlx_ptr is None:
