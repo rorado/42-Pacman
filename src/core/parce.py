@@ -6,6 +6,7 @@ DEFAULT_CONFIG = {
     "lives": 3,
     "pacgum": 42,
     "seed": 42,
+    "levels": [{"width": 20, "height": 20}],
     "level_max_time": 90,
     "points_per_pacgum": 10,
     "points_per_super_pacgum": 50,
@@ -13,28 +14,60 @@ DEFAULT_CONFIG = {
     "highscore_filename": "highscores.json",
 }
 
+
+class LevelConfig(BaseModel):
+    """Dimensions for one configured maze level."""
+
+    width: int = Field(gt=0)
+    height: int = Field(gt=0)
+
+
 class Config(BaseModel):
     lives: int = Field(default=DEFAULT_CONFIG["lives"], gt=0)
     pacgum: int = Field(default=DEFAULT_CONFIG["pacgum"], gt=0)
     seed: int = Field(default=DEFAULT_CONFIG["seed"], gt=0)
+    levels: list[LevelConfig] = Field(
+        default_factory=lambda: [LevelConfig(width=20, height=20)],
+        min_length=1,
+    )
     level_max_time: int = Field(default=DEFAULT_CONFIG["level_max_time"], gt=0)
-    points_per_pacgum: int = Field(default=DEFAULT_CONFIG["points_per_pacgum"], ge=0)
-    points_per_super_pacgum: int = Field(default=DEFAULT_CONFIG["points_per_super_pacgum"], ge=0)
-    points_per_ghost: int = Field(default=DEFAULT_CONFIG["points_per_ghost"], ge=0)
+    points_per_pacgum: int = Field(
+        default=DEFAULT_CONFIG["points_per_pacgum"], ge=0
+    )
+    points_per_super_pacgum: int = Field(
+        default=DEFAULT_CONFIG["points_per_super_pacgum"], ge=0
+    )
+    points_per_ghost: int = Field(
+        default=DEFAULT_CONFIG["points_per_ghost"], ge=0
+    )
     highscore_filename: str = "highscores.json"
 
 
-def parse(config_path: str="config.json") -> dict[str, Any]:
+def parse(config_path: str = "config.json") -> dict[str, Any]:
     """Read and parse the configuration file."""
     content = ""
-    comments = ("#", "//")
 
     try:
         with open(config_path, "r", encoding="utf-8") as file:
             for line in file:
-                if line.lstrip().startswith(comments):
-                    content += "\n"
-                    continue
+                in_string = False
+                escaped = False
+                index = 0
+
+                while index < len(line):
+                    character = line[index]
+                    if escaped:
+                        escaped = False
+                    elif character == "\\" and in_string:
+                        escaped = True
+                    elif character == '"':
+                        in_string = not in_string
+                    elif not in_string and (
+                        character == "#" or line[index:index + 2] == "//"
+                    ):
+                        line = line[:index]
+                        break
+                    index += 1
 
                 content += line
 

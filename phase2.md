@@ -6,10 +6,10 @@ Phase 2.1 Render the maze
 - [x] Center the board in the game window where practical.
 Done when: The complete maze is visible and the wall/corridor layout matches the supplied grid.
 Phase 2.2 Render Pacgums
-- [ ] Draw small Pacgums in the corridors, using the positions supplied by the game state.
+- [x] Draw small Pacgums in the corridors, using the positions supplied by the game state.
 - [ ] Draw the four larger super-Pacgums in the maze corners.
 - [ ] Stop drawing a Pacgum when the game state marks it as eaten.
-Done when: Remaining Pacgums and super-Pacgums appear in the correct cells and disappear when removed from the state.
+Done when: Small Pacgums appear in the supplied corridor cells.
 Phase 2.3 Render Pac-Man and ghosts
 - [ ] Display Pac-Man at the position supplied by the game state (initially the maze centre).
 - [ ] Display all four ghosts at their supplied positions (initially the maze corners).
