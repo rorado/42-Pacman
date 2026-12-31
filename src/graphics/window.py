@@ -13,19 +13,16 @@ class GameWindow:
         self.width = width
         self.height = height
         self.mlx = Mlx()
-        self.mlx_ptr = self.mlx.mlx_init()
-        if self.mlx_ptr is None:
+        mlx_ptr = self.mlx.mlx_init()
+        if mlx_ptr is None:
             raise RuntimeError("MLX initialization failed")
+        self.mlx_ptr: int = mlx_ptr
 
-        self.window_ptr = self.mlx.mlx_new_window(
-            self.mlx_ptr,
-            width,
-            height,
-            title
-        )
-        if self.window_ptr is None:
+        window_ptr = self.mlx.mlx_new_window(mlx_ptr, width, height, title)
+        if window_ptr is None:
             self.mlx.mlx_release(self.mlx_ptr)
             raise RuntimeError("Window creation failed")
+        self.window_ptr: int = window_ptr
         self._closed = False
 
     def run(self) -> None:
