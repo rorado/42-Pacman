@@ -76,12 +76,7 @@ class Renderer:
 
     def draw_maze(self, maze):
         """Draw the maze centered in the game window."""
-        if not maze:
-            raise ValueError("Maze is empty")
-
         maze_width, maze_height = len(maze[0]), len(maze)
-        if maze_width == 0 or maze_height == 0:
-            raise ValueError("Maze has no columns or rows")
 
         available_width = self.window_width - 2 * SIDE_MARGIN
         available_height = self.window_height - HEADER_HEIGHT - FOOTER_HEIGHT
