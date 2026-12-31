@@ -2,7 +2,7 @@ Phase 2  Game Rendering
 
 Phase 2.1 Render the maze
 - [x] Receive the maze grid from the core logic / maze generator.
-- [x] Draw walls and corridors using a consistent tile size.
+- [x] Draw walls and corridors using a consistent cell size.
 - [x] Center the board in the game window where practical.
 Done when: The complete maze is visible and the wall/corridor layout matches the supplied grid.
 Phase 2.2 Render Pacgums

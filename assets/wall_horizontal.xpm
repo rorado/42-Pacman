@@ -1,0 +1,8 @@
+/* XPM */
+static char *wall_horizontal[] = {
+/* columns rows colors chars-per-pixel */
+"32 1 1 2",
+".. c #0000ff",
+/* pixels */
+"................................................................"
+};
