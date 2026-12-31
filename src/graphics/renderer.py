@@ -6,6 +6,7 @@
 from mlx import Mlx
 
 from ..core.game_state import GameState
+from .resources import ImageAssets
 
 
 MAX_cell_SIZE = 32
@@ -18,9 +19,6 @@ NORTH_WALL = 1
 EAST_WALL = 2
 SOUTH_WALL = 4
 WEST_WALL = 8
-
-PACGUM_PATH = "assets/dot.xpm"
-WALL_PATH = "assets/wall.xpm"
 
 
 class Renderer:
@@ -39,18 +37,7 @@ class Renderer:
         self.window_width = window_width
         self.window_height = window_height
         self.cell_size = 0
-
-        self.pacgum_image, self.pacgum_width, self.pacgum_height = (
-            self.mlx.mlx_xpm_file_to_image(self.mlx_ptr, PACGUM_PATH)
-        )
-        if self.pacgum_image is None:
-            raise RuntimeError(f"Could not load Pacgum image: {PACGUM_PATH}")
-
-        self.wall_image, _, _ = self.mlx.mlx_xpm_file_to_image(
-            self.mlx_ptr, WALL_PATH
-        )
-        if self.wall_image is None:
-            raise RuntimeError(f"Could not load wall image: {WALL_PATH}")
+        self.images = ImageAssets(self.mlx, self.mlx_ptr)
 
     def draw_wall(
         self,
@@ -64,13 +51,15 @@ class Renderer:
         if y1 == y2:  # Horizontal wall
             for x in range(x1, x2):
                 self.mlx.mlx_put_image_to_window(
-                    self.mlx_ptr, self.window_ptr, self.wall_image, x, y1
+                    self.mlx_ptr, self.window_ptr, self.images.wall_image,
+                    x, y1,
                 )
 
         elif x1 == x2:  # Vertical wall
             for y in range(y1, y2):
                 self.mlx.mlx_put_image_to_window(
-                    self.mlx_ptr, self.window_ptr, self.wall_image, x1, y
+                    self.mlx_ptr, self.window_ptr, self.images.wall_image,
+                    x1, y,
                 )
 
     def draw_cell_walls(self, cell, x, y):
@@ -92,12 +81,12 @@ class Renderer:
 
     def draw_pacgum(self, center_x: int, center_y: int) -> None:
         """Draw the Pacgum image centered in a maze cell."""
-        x = center_x - self.pacgum_width // 2
-        y = center_y - self.pacgum_height // 2
+        x = center_x - self.images.pacgum_width // 2
+        y = center_y - self.images.pacgum_height // 2
         self.mlx.mlx_put_image_to_window(
             self.mlx_ptr,
             self.window_ptr,
-            self.pacgum_image,
+            self.images.pacgum_image,
             x,
             y,
         )
@@ -163,6 +152,5 @@ class Renderer:
         self.draw_maze(state)
 
     def close(self) -> None:
-        """Release the loaded images."""
-        self.mlx.mlx_destroy_image(self.mlx_ptr, self.pacgum_image)
-        self.mlx.mlx_destroy_image(self.mlx_ptr, self.wall_image)
+        """Release renderer resources."""
+        self.images.close()

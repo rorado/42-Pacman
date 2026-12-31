@@ -1,0 +1,32 @@
+"""Load and own the XPM images used by the graphics renderer."""
+
+from mlx import Mlx
+
+
+PACGUM_PATH = "assets/dot.xpm"
+WALL_PATH = "assets/wall.xpm"
+
+
+class ImageAssets:
+    """Own the renderer's loaded image handles and release them together."""
+
+    def __init__(self, mlx: Mlx, mlx_ptr: int) -> None:
+        self.mlx = mlx
+        self.mlx_ptr = mlx_ptr
+
+        self.pacgum_image, self.pacgum_width, self.pacgum_height = (
+            self.mlx.mlx_xpm_file_to_image(self.mlx_ptr, PACGUM_PATH)
+        )
+        if self.pacgum_image is None:
+            raise RuntimeError(f"Could not load Pacgum image: {PACGUM_PATH}")
+
+        self.wall_image, _, _ = self.mlx.mlx_xpm_file_to_image(
+            self.mlx_ptr, WALL_PATH
+        )
+        if self.wall_image is None:
+            raise RuntimeError(f"Could not load wall image: {WALL_PATH}")
+
+    def close(self) -> None:
+        """Release all loaded images."""
+        self.mlx.mlx_destroy_image(self.mlx_ptr, self.pacgum_image)
+        self.mlx.mlx_destroy_image(self.mlx_ptr, self.wall_image)
