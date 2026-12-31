@@ -6,7 +6,7 @@ Phase 1 MLX setup
 - [X] Handle keyboard events and window closing.
 Result: A working graphical window.
 Phase 2 Game rendering
-- [ ] Draw maze walls and corridors.
+- [x] Draw maze walls and corridors.
 - [ ] Display Pac-Man and the four ghosts.
 - [ ] Display Pac-gums and super Pac-gums.
 - [ ] Update entity positions from the core logic.
