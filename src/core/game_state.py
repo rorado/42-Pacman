@@ -1,7 +1,11 @@
 """Minimal maze and pellet state shared with the renderer."""
 
+from typing import Literal
+
 
 MazePosition = tuple[int, int]
+PacgumKind = Literal["pacgum", "super_pacgum"]
+GhostName = Literal["red", "pink", "light_blue", "yellow"]
 
 
 class GameState:
@@ -12,10 +16,22 @@ class GameState:
         maze: list[list[int]],
         pacgums: set[MazePosition],
         super_pacgums: set[MazePosition],
+        ghosts: dict[GhostName, MazePosition] | None = None,
     ) -> None:
         self.maze = maze
         self.pacgums = pacgums
         self.super_pacgums = super_pacgums
+        self.ghosts = ghosts if ghosts is not None else {}
+
+    def consume_pacgum(self, position: MazePosition) -> PacgumKind | None:
+        """Remove a remaining Pacgum and return its kind, if present."""
+        if position in self.super_pacgums:
+            self.super_pacgums.remove(position)
+            return "super_pacgum"
+        if position in self.pacgums:
+            self.pacgums.remove(position)
+            return "pacgum"
+        return None
 
     @classmethod
     def from_maze(cls, maze: list[list[int]]) -> "GameState":
@@ -42,6 +58,12 @@ class GameState:
             if position != player_start
             and maze[position[0]][position[1]] != 15
         }
+        ghosts: dict[GhostName, MazePosition] = {
+            "red": (1, 1),
+            "pink": (1, width - 2),
+            "light_blue": (height - 2, 1),
+            "yellow": (height - 2, width - 2),
+        }
 
         pacgums: set[MazePosition] = set()
         for row_index, row in enumerate(maze):
@@ -54,4 +76,4 @@ class GameState:
                 ):
                     pacgums.add(position)
 
-        return cls(maze, pacgums, super_pacgums)
+        return cls(maze, pacgums, super_pacgums, ghosts)

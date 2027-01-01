@@ -19,6 +19,12 @@ def make_renderer(monkeypatch):
         super_pacgum_image="super-pacgum",
         super_pacgum_width=12,
         super_pacgum_height=10,
+        ghost_images={
+            "red": ("red-ghost", (16, 16)),
+            "pink": ("pink-ghost", (16, 16)),
+            "light_blue": ("blue-ghost", (16, 16)),
+            "yellow": ("yellow-ghost", (16, 16)),
+        },
     )
     monkeypatch.setattr(
         renderer_module,
@@ -120,6 +126,30 @@ def test_draw_maze_places_pacgums_at_cell_centers(make_renderer):
         call(1, 2, "pacgum", 81, 135),
         call(1, 2, "super-pacgum", 110, 132),
         call(1, 2, "super-pacgum", 110, 164),
+    ]
+
+
+def test_draw_maze_draws_ghosts_at_state_positions(make_renderer):
+    renderer = make_renderer(500, 400)
+    state = GameState(
+        maze=[[0] * 8 for _ in range(6)],
+        pacgums=set(),
+        super_pacgums=set(),
+        ghosts={
+            "red": (1, 1),
+            "pink": (1, 6),
+            "light_blue": (4, 1),
+            "yellow": (4, 6),
+        },
+    )
+
+    renderer.draw_maze(state)
+
+    assert renderer.mlx.mlx_put_image_to_window.call_args_list == [
+        call(1, 2, "red-ghost", 162, 172),
+        call(1, 2, "pink-ghost", 322, 172),
+        call(1, 2, "blue-ghost", 162, 268),
+        call(1, 2, "yellow-ghost", 322, 268),
     ]
 
 
