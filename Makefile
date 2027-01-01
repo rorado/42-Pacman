@@ -5,13 +5,25 @@ install: uv
 	uv sync
 
 run:
-	uv run python src/core/pac-man.py config.json
+	uv run python -m src.core.pac-man config.json
 
 run-graphics:
 	DISPLAY=:1 uv run python -m src.graphics
 
 env-codespace:
 	@command ./scripts/start-graphics.sh
+
+lint:
+	uv run flake8 src
+	uv run mypy src \
+		--warn-return-any \
+		--warn-unused-ignores \
+		--ignore-missing-imports \
+		--disallow-untyped-defs \
+		--check-untyped-defs
+
+test:
+	uv run python -m pytest tests
 
 clean:
 	find . -name '__pycache__' -exec rm -rf {} +
