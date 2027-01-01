@@ -1,11 +1,23 @@
+
 import json
+from copy import deepcopy
 from typing import Any
-from pydantic import BaseModel, Field
+
+from pydantic import (
+    BaseModel,
+    Field,
+    field_validator,
+    ValidationError,
+    ValidationInfo,
+    ValidatorFunctionWrapHandler,
+)
+
 
 DEFAULT_CONFIG = {
     "lives": 3,
     "pacgum": 42,
     "seed": 42,
+    "level": [{"width": 50, "height": 20}],
     "level_max_time": 90,
     "points_per_pacgum": 10,
     "points_per_super_pacgum": 50,
@@ -13,19 +25,111 @@ DEFAULT_CONFIG = {
     "highscore_filename": "highscores.json",
 }
 
+
+class LevelConfig(BaseModel):
+    """Dimensions for one configured maze level."""
+
+    width: int = Field(
+        default=DEFAULT_CONFIG["level"][0]["width"],
+        gt=0,
+        strict=True,
+    )
+
+    height: int = Field(
+        default=DEFAULT_CONFIG["level"][0]["height"],
+        gt=0,
+        strict=True,
+    )
+
+    @field_validator("*", mode="wrap")
+    def validate_dimensions(
+        value: Any,
+        handler: ValidatorFunctionWrapHandler,
+        info: ValidationInfo,
+    ) -> Any:
+        try:
+            return handler(value)
+
+        except ValidationError:
+            default = DEFAULT_CONFIG["level"][0][info.field_name]
+
+            print(f"Invalid {info.field_name}: {value}")
+            print(f"Using default value: {default}")
+
+            return handler(default)
+
+
 class Config(BaseModel):
-    lives: int = Field(default=DEFAULT_CONFIG["lives"], gt=0)
-    pacgum: int = Field(default=DEFAULT_CONFIG["pacgum"], gt=0)
-    seed: int = Field(default=DEFAULT_CONFIG["seed"], gt=0)
-    level_max_time: int = Field(default=DEFAULT_CONFIG["level_max_time"], gt=0)
-    points_per_pacgum: int = Field(default=DEFAULT_CONFIG["points_per_pacgum"], ge=0)
-    points_per_super_pacgum: int = Field(default=DEFAULT_CONFIG["points_per_super_pacgum"], ge=0)
-    points_per_ghost: int = Field(default=DEFAULT_CONFIG["points_per_ghost"], ge=0)
-    highscore_filename: str = "highscores.json"
+    """Game configuration model."""
 
+    lives: int = Field(
+        default=DEFAULT_CONFIG["lives"], gt=0, strict=True
+    )
 
-def parse(config_path: str="config.json") -> dict[str, Any]:
+    pacgum: int = Field(
+        default=DEFAULT_CONFIG["pacgum"], gt=0, strict=True
+    )
+
+    seed: int = Field(
+        default=DEFAULT_CONFIG["seed"], gt=0, strict=True
+    )
+
+    level: list[LevelConfig] = Field(
+        default_factory=lambda: [
+            LevelConfig(DEFAULT_CONFIG["level"][0]["width"], DEFAULT_CONFIG["level"][0]["height"])
+        ],
+        min_length=1,
+    )
+
+    level_max_time: int = Field(
+        default=DEFAULT_CONFIG["level_max_time"],
+        gt=0,
+        strict=True,
+    )
+
+    points_per_pacgum: int = Field(
+        default=DEFAULT_CONFIG["points_per_pacgum"],
+        ge=0,
+        strict=True,
+    )
+
+    points_per_super_pacgum: int = Field(
+        default=DEFAULT_CONFIG["points_per_super_pacgum"],
+        ge=0,
+        strict=True,
+    )
+
+    points_per_ghost: int = Field(
+        default=DEFAULT_CONFIG["points_per_ghost"],
+        ge=0,
+        strict=True,
+    )
+
+    highscore_filename: str = Field(
+        default=DEFAULT_CONFIG["highscore_filename"],
+        min_length=1,
+        strict=True,
+    )
+
+    @field_validator("*", mode="wrap")
+    def validate_fields(
+        value: Any,
+        handler: ValidatorFunctionWrapHandler,
+        info: ValidationInfo,
+    ) -> Any:
+        try:
+            return handler(value)
+        except ValidationError:
+            default = deepcopy(DEFAULT_CONFIG[info.field_name])
+
+            print(f"Validation failed for {info.field_name}: {value}")
+            print(f"Using default value: {default}")
+
+            return handler(default)
+
+def parse(config_path: str = "config.json") -> dict[str, Any]:
     """Read and parse the configuration file."""
+
     content = ""
     comments = ("#", "//")
 
@@ -39,18 +143,21 @@ def parse(config_path: str="config.json") -> dict[str, Any]:
                 content += line
 
         config = json.loads(content)
-    except OSError as error:
+
+    except (OSError, UnicodeError) as error:
         print(f"File error: {error}")
-        return DEFAULT_CONFIG.copy()
+        return deepcopy(DEFAULT_CONFIG)
+
     except json.JSONDecodeError as error:
         print(f"Line: {error.lineno}")
         print(f"Column: {error.colno}")
         print(f"Position: {error.pos}")
         print(f"Message: {error.msg}")
-        return DEFAULT_CONFIG.copy()
+
+        return deepcopy(DEFAULT_CONFIG)
 
     if not isinstance(config, dict):
         print("Configuration must be a dictionary")
-        return DEFAULT_CONFIG.copy()
+        return deepcopy(DEFAULT_CONFIG)
 
     return config

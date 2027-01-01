@@ -4,7 +4,7 @@ from parce import parse, Config
 def main():
     raw_config = parse(sys.argv[1])
     config = Config.model_validate(raw_config)
-    print(config.lives)
+    print(config)
 if __name__ == "__main__":
     try:
         main()
