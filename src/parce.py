@@ -14,7 +14,7 @@ from pydantic import (
 
 
 DEFAULT_CONFIG = {
-    "lives": 3,
+    "lives": 5,
     "pacgum": 42,
     "seed": 42,
     "level": [{"width": 50, "height": 20}],
@@ -76,7 +76,7 @@ class Config(BaseModel):
 
     level: list[LevelConfig] = Field(
         default_factory=lambda: [
-            LevelConfig(DEFAULT_CONFIG["level"][0]["width"], DEFAULT_CONFIG["level"][0]["height"])
+            LevelConfig(width = DEFAULT_CONFIG["level"][0]["width"], height = DEFAULT_CONFIG["level"][0]["height"])
         ],
         min_length=1,
     )

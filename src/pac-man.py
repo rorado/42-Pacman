@@ -1,5 +1,7 @@
 import sys
 from parce import parse, Config
+from mazegenerator import MazeGenerator
+
 
 def main():
     raw_config = parse(sys.argv[1])
