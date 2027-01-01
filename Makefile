@@ -23,7 +23,7 @@ lint:
 		--check-untyped-defs
 
 test:
-	uv run python -m pytest tests
+	uv run python -m pytest --maxfail=1 --disable-warnings -q
 
 clean:
 	find . -name '__pycache__' -exec rm -rf {} +
