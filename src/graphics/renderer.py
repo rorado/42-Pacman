@@ -153,6 +153,29 @@ class Renderer:
         offset_y = HEADER_HEIGHT + (available_height - maze_pixel_height) // 2
         return cell_size, offset_x, offset_y
 
+    def _draw_ghosts(
+        self,
+        state: GameState,
+        offset_x: int,
+        offset_y: int,
+    ) -> None:
+        """Draw each ghost at its position from the game state."""
+        for name, (ghost_row, ghost_column) in state.ghosts.items():
+            center_x = (
+                offset_x + ghost_column * self.cell_size + self.cell_size // 2
+            )
+            center_y = (
+                offset_y + ghost_row * self.cell_size + self.cell_size // 2
+            )
+            image, (width, height) = self.images.ghost_images[name]
+            self.mlx.mlx_put_image_to_window(
+                self.mlx_ptr,
+                self.window_ptr,
+                image,
+                center_x - width // 2,
+                center_y - height // 2,
+            )
+
     def draw_maze(self, state: GameState) -> None:
         """Draw the maze centered in the game window.
         
@@ -179,6 +202,8 @@ class Renderer:
                     self.draw_super_pacgum(center_x, center_y)
                 elif position in state.pacgums:
                     self.draw_pacgum(center_x, center_y)
+
+        self._draw_ghosts(state, offset_x, offset_y)
 
     def _draw_title(self) -> None:
         title = "PAC-MAN"
