@@ -1,0 +1,5 @@
+later clean tests from game state logic in core
+
+
+this func its name draw maze so this a bit confuse should it own job not do all other jobs 
+    def draw_maze(self, state: GameState) -> None:
