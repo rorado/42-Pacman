@@ -2,6 +2,8 @@
 
 # pyright: reportMissingImports=false
 # pylint: disable=import-error
+from typing import Any
+
 from mlx import Mlx
 
 
@@ -45,7 +47,7 @@ class GameWindow:
 
         self.mlx.mlx_loop(self.mlx_ptr)
 
-    def _handle_key(self, keycode: int, param: any) -> None:
+    def _handle_key(self, keycode: int, param: Any) -> None:
         if keycode == 65307:
             self.mlx.mlx_loop_exit(self.mlx_ptr)
 

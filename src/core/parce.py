@@ -2,7 +2,7 @@ import json
 from typing import Any
 from pydantic import BaseModel, Field
 
-DEFAULT_CONFIG = {
+DEFAULT_CONFIG: dict[str, Any] = {
     "lives": 3,
     "pacgum": 42,
     "seed": 42,

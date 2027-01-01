@@ -61,7 +61,7 @@ class Renderer:
                     x1, y,
                 )
 
-    def draw_cell_walls(self, cell, x, y):
+    def draw_cell_walls(self, cell: int, x: int, y: int) -> None:
         """Draw the walls that exist around one maze cell."""
         cell_right = x + self.cell_size
         cell_bottom = y + self.cell_size

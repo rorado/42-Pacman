@@ -9,7 +9,7 @@ from .window import GameWindow
 from .renderer import Renderer
 
 
-def main():
+def main() -> None:
     """ Main function to run the graphics module """
     config = Config.model_validate(parse("config.json"))
     first_level = config.levels[-1]
