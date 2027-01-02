@@ -7,8 +7,8 @@ Phase 1 MLX setup
 Result: A working graphical window.
 Phase 2 Game rendering
 - [x] Draw maze walls and corridors.
-- [ ] Display Pac-Man and the four ghosts.
-- [ ] Display Pac-gums and super Pac-gums.
+- [x] Display Pac-Man and the four ghosts.
+- [x] Display Pac-gums and super Pac-gums.
 - [ ] Update entity positions from the core logic.
 - [ ] Add basic sprite animations.
 Result: A recognizable Pac-Man game screen.
