@@ -13,8 +13,10 @@ dependencies = [
 [dependency-groups]
 dev = [
     "flake8",
+    "flake8-functions>=0.1.0",
     "mypy",
     "pytest>=9.2.0",
+    "wemake-python-styleguide>=1.9.1",
 ]
 
 [tool.uv.sources]
