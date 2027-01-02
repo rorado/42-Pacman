@@ -4,6 +4,7 @@ from mlx import Mlx
 
 
 PACGUM_PATH = "assets/dot.xpm"
+PACMAN_PATH = "assets/pacman.xpm"
 WALL_PATH = "assets/wall.xpm"
 SUPER_PACGUM_PATH = "assets/super_pacgum.xpm"
 GHOST_PATHS = {
@@ -27,6 +28,13 @@ class ImageAssets:
         if pacgum_image is None:
             raise RuntimeError(f"Could not load Pacgum image: {PACGUM_PATH}")
         self.pacgum_image = pacgum_image
+
+        pacman_image, self.pacman_width, self.pacman_height = (
+            self.mlx.mlx_xpm_file_to_image(self.mlx_ptr, PACMAN_PATH)
+        )
+        if pacman_image is None:
+            raise RuntimeError(f"Could not load Pac-Man image: {PACMAN_PATH}")
+        self.pacman_image = pacman_image
 
         wall_image, _, _ = self.mlx.mlx_xpm_file_to_image(
             self.mlx_ptr, WALL_PATH
@@ -58,6 +66,7 @@ class ImageAssets:
     def close(self) -> None:
         """Release all loaded images."""
         self.mlx.mlx_destroy_image(self.mlx_ptr, self.pacgum_image)
+        self.mlx.mlx_destroy_image(self.mlx_ptr, self.pacman_image)
         self.mlx.mlx_destroy_image(self.mlx_ptr, self.wall_image)
         self.mlx.mlx_destroy_image(self.mlx_ptr, self.super_pacgum_image)
         for image, _size in self.ghost_images.values():
