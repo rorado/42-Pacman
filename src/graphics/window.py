@@ -2,16 +2,16 @@
 
 # pyright: reportMissingImports=false
 # pylint: disable=import-error
-from typing import Any
-
 from mlx import Mlx
+
+ESCAPE_KEYCODE = 65307
+WINDOW_CLOSE_EVENT = 33
 
 
 class GameWindow:
     """ Game window class """
 
     def __init__(self, width: int, height: int, title: str):
-        print("Initializing game window...")
         self.width = width
         self.height = height
         self.mlx = Mlx()
@@ -38,7 +38,7 @@ class GameWindow:
 
         if self.mlx.mlx_hook(
             self.window_ptr,
-            33,
+            WINDOW_CLOSE_EVENT,
             0,
             self._handle_window_close,
             None,
@@ -47,11 +47,13 @@ class GameWindow:
 
         self.mlx.mlx_loop(self.mlx_ptr)
 
-    def _handle_key(self, keycode: int, param: Any) -> None:
-        if keycode == 65307:
+    def _handle_key(self, keycode: int, callback_data: object) -> None:
+        _ = callback_data
+        if keycode == ESCAPE_KEYCODE:
             self.mlx.mlx_loop_exit(self.mlx_ptr)
 
-    def _handle_window_close(self, _param: object) -> None:
+    def _handle_window_close(self, callback_data: object) -> None:
+        _ = callback_data
         self.mlx.mlx_loop_exit(self.mlx_ptr)
 
     def close(self) -> None:
