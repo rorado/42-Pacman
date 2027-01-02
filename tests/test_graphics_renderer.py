@@ -16,6 +16,9 @@ def make_renderer(monkeypatch):
         pacgum_image="pacgum",
         pacgum_width=6,
         pacgum_height=4,
+        pacman_image="pacman",
+        pacman_width=16,
+        pacman_height=16,
         super_pacgum_image="super-pacgum",
         super_pacgum_width=12,
         super_pacgum_height=10,
@@ -126,6 +129,7 @@ def test_draw_maze_places_pacgums_at_cell_centers(make_renderer):
         call(1, 2, "pacgum", 81, 135),
         call(1, 2, "super-pacgum", 110, 132),
         call(1, 2, "super-pacgum", 110, 164),
+        call(1, 2, "pacman", 108, 161),
     ]
 
 
@@ -150,6 +154,7 @@ def test_draw_maze_draws_ghosts_at_state_positions(make_renderer):
         call(1, 2, "pink-ghost", 322, 172),
         call(1, 2, "blue-ghost", 162, 268),
         call(1, 2, "yellow-ghost", 322, 268),
+        call(1, 2, "pacman", 258, 236),
     ]
 
 
