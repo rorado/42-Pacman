@@ -17,11 +17,16 @@ class GameState:
         pacgums: set[MazePosition],
         super_pacgums: set[MazePosition],
         ghosts: dict[GhostName, MazePosition] | None = None,
+        player_position: MazePosition | None = None,
     ) -> None:
         self.maze = maze
         self.pacgums = pacgums
         self.super_pacgums = super_pacgums
         self.ghosts = ghosts if ghosts is not None else {}
+        self.player_position = player_position or (
+            len(maze) // 2,
+            len(maze[0]) // 2,
+        )
 
     def consume_pacgum(self, position: MazePosition) -> PacgumKind | None:
         """Remove a remaining Pacgum and return its kind, if present."""
